@@ -1,0 +1,11 @@
+{
+  "id": "construction",
+  "prompt": "Generate one square 1:1 image. Stylized toy-like 3D render of a construction site with a fence, a small crane, a pile of bricks and a concrete mixer, standing on its own small square lot plate (with grass and paths) that the building fills, same toy-like style as the reference image. One lot only, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.",
+  "refs": [
+    "assets/concept/style/city_overview.png"
+  ],
+  "model": "dola-seedream-5-5-261028",
+  "seed": null,
+  "size": "2048x2048",
+  "createdAt": "2026-12-09T21:09:14.413Z"
+}

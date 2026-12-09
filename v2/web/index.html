@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CityBuilder</title>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <section id="lobby" class="screen">
+    <h1>CityBuilder</h1>
+    <label>Your name <input id="name" maxlength="30" autocomplete="off"></label>
+    <button id="create">Create game</button>
+    <h2>Open games <button id="refresh" class="small">Refresh</button></h2>
+    <ul id="games"></ul>
+  </section>
+
+  <section id="waiting" class="screen" hidden>
+    <h1>Waiting for players</h1>
+    <ul id="waitPlayers"></ul>
+    <div id="hostControls">
+      <label>Turns <input id="turns" type="number" min="1" max="120" value="12"></label>
+      <button id="start">Start now</button>
+    </div>
+    <p id="waitHint">The host starts the game.</p>
+  </section>
+
+  <section id="hud" hidden>
+    <header id="topbar"></header>
+    <aside id="players"></aside>
+    <aside id="log"></aside>
+    <div id="panel"></div>
+    <div id="fieldInfo" hidden></div>
+    <div id="modes"></div>
+    <div id="keys">1-9 card · P play · D discard · F place · Esc cancel · E end/confirm · M view</div>
+    <footer id="hand"></footer>
+  </section>
+
+  <div id="toast" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

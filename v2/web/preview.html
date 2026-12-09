@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>CityBuilder models</title>
+<style>body{margin:0;overflow:hidden;font:14px system-ui}canvas{display:block}</style></head>
+<body>
+<!-- Dev only (npm run dev, then /preview.html): every model in assets/manifest.json in a row, on lots. -->
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadModels } from './src/models.js';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfd8e8);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(4.5, 7, 11);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(4.5, 0.5, 1.5);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x667755, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(10, 15, 8);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9bb07a }));
+ground.receiveShadow = true;
+scene.add(ground);
+const models = await loadModels();
+[...models.keys()].sort().forEach((id, i) => {
+  const m = models.get(id).clone();
+  m.position.set((i % 10) * 1.1, 0, Math.floor(i / 10) * 1.6);
+  scene.add(m);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

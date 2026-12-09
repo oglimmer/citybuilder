@@ -1,0 +1,8 @@
+web/node_modules/
+web/dist/
+server/data/
+web/.env
+web/assets/raw/
+# source pictures for the models: 100 MB, kept out of git (prompts and .json sidecars are in)
+web/assets/concept/**/*.png
+web/assets/concept/*.jpg

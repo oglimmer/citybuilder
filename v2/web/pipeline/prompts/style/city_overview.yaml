@@ -1,0 +1,13 @@
+id: style/city_overview
+refs: []
+prompt: >-
+  Stylized toy-like 3D render of a small city district built on a grid of square lots, seen from above at a 50 degree angle.
+  The lots are grouped in 3x3 blocks with narrow streets between the blocks and an empty square in the middle of each block.
+  Each lot holds exactly one building, all buildings have the same square footprint.
+  Residential buildings from rich to poor: a villa with a garden, a large house, a two-family house, row houses,
+  a small apartment building, a tiny bungalow, a small apartment tower, a tall apartment tower,
+  a plain charity building, a tall run-down tower block.
+  Small businesses: a restaurant, a grocery store, a clothing store, a jewelry store, an electronics store,
+  a police station, a hospital, a fire station.
+  Soft rounded low-poly shapes, clean PBR materials, pastel and warm colors, soft studio lighting, gentle shadows.
+  No people, no cars, no text, no logos.
