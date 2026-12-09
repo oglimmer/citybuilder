@@ -1,0 +1,29 @@
+# One Go pod. No database: games are JSON files on a small volume.
+image:
+  repository: registry.oglimmer.com/citybuilder-v2
+  pullPolicy: Always
+  tag: latest
+
+imagePullSecrets:
+  - name: oglimmerregistrykey
+
+port: 8080
+
+persistence:
+  storageClass: longhorn-local
+  size: 128Mi
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+ingress:
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: "oglimmer-com-dns"
+  host: cb.oglimmer.com
+  tlsSecretName: tls-citybuilder-ingress-dns

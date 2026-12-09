@@ -1,0 +1,8 @@
+# Never send the API keys, local games or the big source files into the build.
+web/.env
+web/node_modules
+web/dist
+web/assets/concept
+web/assets/raw
+server/data
+helm

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: citybuilder
+description: CityBuilder v2 - Go server and Three.js client for the card-based multiplayer city game
+type: application
+version: 2.0.0
+appVersion: "2.0.0"
