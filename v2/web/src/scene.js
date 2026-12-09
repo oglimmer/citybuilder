@@ -304,7 +304,7 @@ function makeMesh(f, mode, models) {
 
 export function createScene(canvas, { onClick, onHover }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // phones report 3: 2.25x the pixels for no visible gain
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -411,6 +411,8 @@ export function createScene(canvas, { onClick, onHover }) {
   }
   window.addEventListener('resize', resize);
   resize();
+  // portrait: the fov is vertical, so move back until the board fits the narrow width
+  if (camera.aspect < 1) camera.position.sub(controls.target).multiplyScalar(Math.min(1 / camera.aspect, 1.8)).add(controls.target);
 
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -419,17 +421,20 @@ export function createScene(canvas, { onClick, onHover }) {
     ray.setFromCamera(ndc, camera);
     return ray.intersectObjects(board.children, true)[0]?.object.userData.field ?? null;
   };
+  // touch has no hover: a tap shows the lot info instead (see pointerup)
   canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
     const f = pick(e);
     setHover(f && `${f.x}:${f.y}`);
     onHover(f, e);
   });
-  canvas.addEventListener('pointerleave', e => { setHover(null); onHover(null, e); });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { setHover(null); onHover(null, e); } });
   let down = null; // tell a click from a camera drag
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', e => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) {
       const f = pick(e);
+      if (e.pointerType !== 'mouse') { setHover(f && `${f.x}:${f.y}`); onHover(f, e); }
       if (f) onClick(f);
     }
     down = null;

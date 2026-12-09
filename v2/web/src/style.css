@@ -61,9 +61,40 @@ button:focus-visible, input:focus-visible, .card:focus-visible { outline: 3px so
 #modes button { background: #fff; color: var(--asphalt); box-shadow: 0 3px 0 var(--line); }
 #modes button:hover { background: var(--studio); }
 #modes button.on { background: var(--lawn); color: #fff; box-shadow: 0 3px 0 var(--lawn-dark); }
+#modes .menu { display: none; }
 #keys { position: fixed; bottom: 14px; left: 12px; font-size: .875rem; background: rgba(255,255,255,.85); padding: 4px 10px; border-radius: 10px; }
 
 @media (prefers-reduced-motion: reduce) { button, .card { transition: none; } }
+
+/* no double-tap zoom on buttons and cards; pinch zoom stays */
+body { touch-action: manipulation; }
+@media (hover: none) { #keys { display: none; } }
+
+/* Phone, portrait: the HUD stacks in one column (top: status, bottom: modes + hand).
+   The board shows in the gap; the column lets touches through to it. */
+@media (max-width: 600px) {
+  #hud { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    padding: env(safe-area-inset-top) 6px env(safe-area-inset-bottom); }
+  #hud > * { pointer-events: auto; }
+  #topbar, #players, #log, #panel, #modes, #hand { position: static; transform: none; }
+  #topbar { margin-top: 6px; padding: 6px 12px; gap: 4px 12px; flex-wrap: wrap; justify-content: center; white-space: normal; font-size: .875rem; }
+  #topbar b { font-size: 1rem; }
+  #players { min-width: 0; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .875rem; }
+  #players h3 { display: none; }
+  #players span { margin-left: 2px; font-size: .875rem; }
+  #log { max-width: none; max-height: 6.5em; padding: 6px 10px; font-size: .8rem; }
+  #log h3 { font-size: .875rem; margin: 0; }
+  #panel { max-width: none; max-height: 55vh; overflow: auto; padding: 10px 12px; }
+  #panel .cards, #hand { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; }
+  #modes { position: fixed; right: 6px; bottom: calc(env(safe-area-inset-bottom) + 6px); flex-direction: column-reverse; align-items: flex-end; }
+  #hand { margin-top: auto; }
+  .fullhand #modes { position: static; margin-top: auto; }
+  .fullhand #hand { margin-top: 0; }
+  #modes .menu { display: block; }
+  #modes:not(.open) [data-m] { display: none; }
+  #hand { padding: 10px 0 6px; gap: 8px; }
+  .card { flex: none; width: 160px; padding: 10px; }
+}
 
 /* ---- landing (lobby) ----
    Colours come from the concept renders: studio grey, asphalt, lawn, kerb bollard. */

@@ -204,15 +204,26 @@ function renderHand() {
     el.querySelector('[data-a=play]')?.addEventListener('click', e => { e.stopPropagation(); selected = c.id; playSelected(); });
     el.onclick = () => toggleCard(c.id);
   });
+  // phone: the view menu sits in the bottom corner, unless the cards would run under it; then it moves above them
+  $('hud').classList.remove('fullhand');
+  const last = h.lastElementChild?.getBoundingClientRect();
+  $('hud').classList.toggle('fullhand', !!last && last.right > $('modes').getBoundingClientRect().left - 8);
 }
 
+let modesOpen = false; // phone: the view buttons fold into one menu button
+
 function renderModes() {
-  $('modes').innerHTML = MODES.map((m, i) => `<button class="small${i === mode ? ' on' : ''}" data-m="${i}">${m}</button>`).join('');
-  $('modes').querySelectorAll('button').forEach(b => { b.onclick = () => setMode(+b.dataset.m); });
+  const el = $('modes');
+  el.classList.toggle('open', modesOpen);
+  el.innerHTML = `<button class="small menu" aria-expanded="${modesOpen}">☰ ${MODES[mode]}</button>` +
+    MODES.map((m, i) => `<button class="small${i === mode ? ' on' : ''}" data-m="${i}">${m}</button>`).join('');
+  el.querySelector('.menu').onclick = () => { modesOpen = !modesOpen; renderModes(); };
+  el.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => setMode(+b.dataset.m); });
 }
 
 function setMode(m) {
   mode = m;
+  modesOpen = false;
   scene.setMode(m);
   renderModes();
 }
@@ -234,7 +245,7 @@ function playSelected() {
   if (!view.canBuild) return toast('You already built this turn');
   if (!c.targets.length) return toast('No lot fits this card');
   targeting = true;
-  toast('Click a highlighted lot. F picks the first one. Esc cancels.');
+  toast('Tap a highlighted lot. Tap the card again to cancel.');
   render();
 }
 
@@ -279,9 +290,10 @@ function hoverField(f, e) {
   if (f.type === 0) lines.push(`${HOUSE[f.houseType]}, ${f.pop} people`, `Local level ${f.localLevel}`);
   if (f.card) lines.push(esc(f.card.title), `Owner: ${esc(f.ownerName)}`);
   el.innerHTML = lines.join('<br>');
-  el.style.left = `${e.clientX + 14}px`;
-  el.style.top = `${e.clientY + 14}px`;
   el.hidden = false;
+  // keep it on screen: phones are narrow
+  el.style.left = `${Math.max(8, Math.min(e.clientX + 14, innerWidth - el.offsetWidth - 8))}px`;
+  el.style.top = `${Math.max(8, Math.min(e.clientY + 14, innerHeight - el.offsetHeight - 8))}px`;
 }
 
 document.addEventListener('keydown', e => {
