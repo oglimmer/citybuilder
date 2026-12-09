@@ -194,15 +194,14 @@ function renderHand() {
   h.innerHTML = view.hand.map(cardHtml).join('') || '<p class="muted">No cards in your hand.</p>';
   h.querySelectorAll('.card').forEach(el => {
     const c = view.hand.find(x => x.id === +el.dataset.id);
-    if (c.id === selected) {
-      el.classList.add('selected');
-      const canPlay = view.state === 'city' && view.yourTurn && (c.kind === 'grow' || (view.canBuild && c.targets.length));
-      el.insertAdjacentHTML('beforeend', `<div class="actions">
-        ${canPlay ? '<button class="small" data-a="play">Play</button>' : ''}
-        <button class="small" data-a="discard">Discard</button></div>`);
-      el.querySelector('[data-a=discard]').onclick = e => { e.stopPropagation(); discardSelected(); };
-      el.querySelector('[data-a=play]')?.addEventListener('click', e => { e.stopPropagation(); playSelected(); });
-    }
+    el.classList.toggle('selected', c.id === selected);
+    const canPlay = view.state === 'city' && view.yourTurn && (c.kind === 'grow' || (view.canBuild && c.targets.length));
+    el.insertAdjacentHTML('beforeend', `<div class="actions">
+      ${canPlay ? '<button class="small" data-a="play">Play</button>' : ''}
+      <button class="small" data-a="discard">Discard</button></div>`);
+    // one click: the button selects its card and acts
+    el.querySelector('[data-a=discard]').onclick = e => { e.stopPropagation(); selected = c.id; discardSelected(); };
+    el.querySelector('[data-a=play]')?.addEventListener('click', e => { e.stopPropagation(); selected = c.id; playSelected(); });
     el.onclick = () => toggleCard(c.id);
   });
 }

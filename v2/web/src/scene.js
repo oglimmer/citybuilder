@@ -169,6 +169,97 @@ const glow = (base, emissive) => {
   return glows.get(key);
 };
 
+// ---- island: the board sits on a floating diorama plate, like the concept renders ----
+const ISLAND_MARGIN = 1.4;
+const rnd = (a, b) => ((Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0) % 1000 / 1000; // stable per spot
+function roundedRect(w, d, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+// A slab whose top is at y = top.
+function slab(w, d, r, depth, color, top) {
+  const bevel = Math.min(0.08, depth / 3);
+  const geo = new THREE.ExtrudeGeometry(roundedRect(w, d, r), {
+    depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10,
+  }).rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, mat(color));
+  m.position.y = top - depth - bevel;
+  m.receiveShadow = true;
+  return m;
+}
+const CROWNS = [0x5fae4e, 0x6fbf5a, 0x4f9a45, 0x86c45e];
+function makeIsland(fields) {
+  const g = new THREE.Group();
+  if (!fields.length) return g;
+  const bx = fields.map(f => Math.floor(f.x / 3)), bz = fields.map(f => Math.floor(f.y / 3));
+  const half = 1.5 + STREET; // a block with its streets
+  const x0 = center(Math.min(...bx)) - half, x1 = center(Math.max(...bx)) + half;
+  const z0 = center(Math.min(...bz)) - half, z1 = center(Math.max(...bz)) + half;
+  const w = x1 - x0 + 2 * ISLAND_MARGIN, d = z1 - z0 + 2 * ISLAND_MARGIN, r = ISLAND_MARGIN;
+  g.add(slab(w, d, r, 0.22, 0x9ccc65, -0.01)); // grass
+  g.add(slab(w - 0.2, d - 0.2, r - 0.1, 0.8, 0xc08a5a, -0.3)); // earth
+  g.add(slab(w - 1.2, d - 1.2, r - 0.6, 0.6, 0x9b8b80, -1.2)); // rock
+  // trees on the grass rim around the board
+  const spots = [];
+  for (let x = -w / 2 + 0.35; x < w / 2 - 0.3; x += 0.55) {
+    for (let z = -d / 2 + 0.35; z < d / 2 - 0.3; z += 0.55) {
+      const ix = Math.round(x * 4), iz = Math.round(z * 4), h = rnd(ix, iz);
+      const px = x + (rnd(iz, ix) - 0.5) * 0.3, pz = z + (h - 0.5) * 0.3;
+      const inBoard = Math.abs(px) < w / 2 - ISLAND_MARGIN + 0.15 && Math.abs(pz) < d / 2 - ISLAND_MARGIN + 0.15;
+      const cx = Math.max(Math.abs(px) - (w / 2 - r), 0), cz = Math.max(Math.abs(pz) - (d / 2 - r), 0);
+      if (!inBoard && Math.hypot(cx, cz) < r - 0.35 && h < 0.55) spots.push([px, pz, 0.7 + h * 0.9, ix + iz]);
+    }
+  }
+  const trunks = new THREE.InstancedMesh(trunkGeo, mat(0x8a5a3b), spots.length);
+  const crowns = new THREE.InstancedMesh(crownGeo, mat(0xffffff), spots.length);
+  spots.forEach(([x, z, s, k], i) => {
+    dummy.position.set(x, 0, z); dummy.scale.setScalar(s); dummy.updateMatrix();
+    trunks.setMatrixAt(i, dummy.matrix);
+    dummy.position.y = 0.3 * s; dummy.updateMatrix();
+    crowns.setMatrixAt(i, dummy.matrix);
+    crowns.setColorAt(i, tmpTree.setHex(CROWNS[Math.abs(k) % CROWNS.length]));
+  });
+  trunks.castShadow = crowns.castShadow = true;
+  g.add(trunks, crowns);
+  g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  return g;
+}
+const tmpTree = new THREE.Color();
+
+// ---- sky: soft gradient, peach at the horizon, and a few slow clouds ----
+function skyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 2; c.height = 256;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#8fc7ee');
+  grad.addColorStop(0.55, '#d9ecf6');
+  grad.addColorStop(1, '#fbe2cc');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const puff = new THREE.SphereGeometry(1, 16, 12);
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xfff4ea, emissiveIntensity: 0.35 });
+function makeCloud(seed) {
+  const g = new THREE.Group();
+  const n = 3 + (seed % 3);
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(puff, cloudMat);
+    const s = 0.9 + rnd(seed, i) * 0.9;
+    m.scale.set(s, s * 0.7, s);
+    m.position.set((i - n / 2) * 1.1, rnd(i, seed) * 0.5, (rnd(seed + i, 7) - 0.5) * 1.2);
+    g.add(m);
+  }
+  return g;
+}
+
 export const MODES = ['Buildings', 'Population', 'Local level'];
 const tmp = new THREE.Color();
 // House color per view mode: 0 house type, 1 population (pale -> purple), 2 local level (red -> green).
@@ -215,28 +306,37 @@ export function createScene(canvas, { onClick, onHover }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xbfd8e8);
+  scene.background = skyTexture();
+  scene.fog = new THREE.Fog(0xe9eef0, 45, 130);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
   camera.position.set(4, 16, 22);
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(4, 0, 4);
   controls.maxPolarAngle = Math.PI * 0.45;
   controls.enableDamping = true;
+  controls.maxDistance = 70; // further out, the fog eats the board
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x667755, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  scene.add(new THREE.HemisphereLight(0xdcefff, 0xc9a27a, 1.5));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.2);
   sun.position.set(20, 30, 10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40 });
   scene.add(sun, sun.target);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), mat(0x9bb07a));
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.01;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  let island = new THREE.Group();
+  let islandKey = '';
+  scene.add(island);
+  const clouds = Array.from({ length: 12 }, (_, i) => {
+    const c = makeCloud(i);
+    const a = (i / 12) * Math.PI * 2, dist = 22 + rnd(i, 3) * 22;
+    c.position.set(4 + Math.cos(a) * dist, -5 + rnd(3, i) * 8, 4 + Math.sin(a) * dist);
+    scene.add(c);
+    return c;
+  });
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const board = new THREE.Group();
   const streets = new THREE.Group(); // not in board, so clicks pass to the lots
@@ -278,6 +378,14 @@ export function createScene(canvas, { onClick, onHover }) {
     streets.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
     streets.clear();
     roads = drawStreets(streets, fields);
+    const key = [...new Set(fields.map(f => `${Math.floor(f.x / 3)}:${Math.floor(f.y / 3)}`))].sort().join();
+    if (key !== islandKey) { // the island only changes when a block is added
+      islandKey = key;
+      scene.remove(island);
+      island.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); });
+      island = makeIsland(fields);
+      scene.add(island);
+    }
     // Streets only grow, so cars keep driving. Remake them once the models have loaded.
     if (carModels !== models) { traffic.clear(); cars = []; carModels = models; }
     const keys = [...roads.keys()];
@@ -331,6 +439,7 @@ export function createScene(canvas, { onClick, onHover }) {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1); // a hidden tab must not make cars jump
     for (const c of cars) drive(c, roads, dt);
+    if (!calm.matches) for (const c of clouds) { c.position.x += dt * 0.25; if (c.position.x > 60) c.position.x -= 112; }
     controls.update();
     renderer.render(scene, camera);
   });
