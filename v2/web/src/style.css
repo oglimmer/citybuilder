@@ -46,3 +46,76 @@ h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #
 #modes button { background: rgba(255,255,255,.92); color: #1d2530; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
 #modes button.on { background: #2d6cdf; color: #fff; }
 #keys { position: fixed; bottom: 14px; left: 12px; font-size: 12px; color: #33402a; }
+
+/* ---- landing (lobby) ----
+   Colours come from the concept renders: studio grey, asphalt, lawn, kerb bollard. */
+.landing {
+  --studio: #eceef1; --asphalt: #2f3640; --kerb: #8a929c; --lawn: #4f8f2f; --lawn-dark: #3f7524; --bollard: #f2c230;
+  position: fixed; inset: 0; overflow: auto; background: var(--studio); color: var(--asphalt);
+  font-size: 16px; line-height: 1.5;
+}
+.landing h1, .landing h2, .landing button, .lobby-lots span { font-family: 'Fredoka Variable', system-ui, sans-serif; }
+.lobby-hero {
+  display: grid; grid-template-columns: minmax(320px, 28rem) 1fr; align-items: center; gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 4rem); padding-right: 0; max-width: 100rem; margin: 0 auto;
+}
+.landing h1 {
+  font-size: clamp(4rem, 9vw, 8.5rem); font-weight: 650; line-height: .85; letter-spacing: -.02em; margin: 0 0 1.5rem;
+  /* the letters sit on a kerb, like the lot plates in the renders */
+  text-shadow: 0 .04em 0 #fff, 0 .08em 0 var(--kerb);
+}
+.lobby-copy .lede { max-width: 26em; margin: 0 0 2rem; font-size: 1.125rem; }
+.lobby-city {
+  width: 100%; height: auto;
+  /* soften the render edges into the page so it reads as a diorama, not a photo */
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+
+.lobby-form label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.lobby-row { display: flex; gap: .5rem; }
+.landing input {
+  flex: 1; min-width: 0; margin: 0; width: auto; padding: .7rem .9rem; font-size: 1rem;
+  border: 2px solid var(--kerb); border-radius: 12px; background: #fff; color: var(--asphalt);
+}
+.landing button {
+  padding: .7rem 1.3rem; font-size: 1.05rem; font-weight: 600; border-radius: 12px;
+  background: var(--lawn); box-shadow: 0 4px 0 var(--lawn-dark); transition: transform .08s, box-shadow .08s;
+}
+.landing button:hover { background: var(--lawn-dark); }
+.landing button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--lawn-dark); }
+.landing button.small { padding: .25rem .8rem; font-size: .9rem; box-shadow: 0 3px 0 var(--lawn-dark); }
+.landing input:focus-visible, .landing button:focus-visible { outline: 3px solid var(--bollard); outline-offset: 2px; }
+
+.lobby-games { margin-top: 2.5rem; }
+.landing h2 { display: flex; align-items: center; gap: .75rem; font-size: 1.35rem; font-weight: 600; margin: 0 0 .5rem; }
+#games { list-style: none; padding: 0; margin: 0; }
+#games li {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .6rem 0; border-bottom: 2px dashed #c9ced5;
+}
+
+.lobby-lots-title { padding: 0 clamp(1.5rem, 4vw, 4rem); max-width: 100rem; margin: 0 auto !important; }
+.lobby-lots {
+  list-style: none; margin: 0 auto; padding: 1rem clamp(1.5rem, 4vw, 4rem) 3rem; max-width: 100rem;
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 1.25rem;
+}
+.lobby-lots li { text-align: center; }
+.lobby-lots img { width: 100%; height: auto; display: block; border-radius: 22px; }
+.lobby-lots span { display: block; margin-top: .4rem; font-weight: 500; }
+
+@media (max-width: 1200px) { .lobby-lots { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 820px) {
+  .lobby-hero { grid-template-columns: 1fr; padding-right: clamp(1.5rem, 4vw, 4rem); }
+  .lobby-city { width: 100%; margin: 0; order: -1; }
+  .lobby-lots { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .landing button { transition: none; } }
+
+/* waiting room: same look as the lobby, smaller title, players as coloured lots */
+#waiting h1 { font-size: clamp(2.75rem, 5vw, 4.5rem); }
+#waiting .lobby-city { max-width: 40rem; justify-self: center; }
+#waitPlayers { list-style: none; padding: 0; margin: 0 0 2rem; }
+#waitPlayers li { display: flex; align-items: center; gap: .75rem; padding: .55rem 0; border-bottom: 2px dashed #c9ced5; font-size: 1.1rem; }
+#waitPlayers i { width: 1.4rem; height: 1.4rem; border-radius: 6px; box-shadow: 0 3px 0 var(--kerb); flex: none; }
+#waitPlayers small { margin-left: auto; color: #5d6672; font-size: .9rem; }
+#turns { flex: 0 0 6rem; }

@@ -8,22 +8,56 @@
 <body>
   <canvas id="scene"></canvas>
 
-  <section id="lobby" class="screen">
-    <h1>CityBuilder</h1>
-    <label>Your name <input id="name" maxlength="30" autocomplete="off"></label>
-    <button id="create">Create game</button>
-    <h2>Open games <button id="refresh" class="small">Refresh</button></h2>
-    <ul id="games"></ul>
+  <section id="lobby" class="landing">
+    <div class="lobby-hero">
+      <div class="lobby-copy">
+        <h1>City<br>Builder</h1>
+        <p class="lede">Bid for cards, build houses and shops, and make your street the richest in town. A game for up to 8 players, right in the browser.</p>
+        <div class="lobby-form">
+          <label for="name">Your name</label>
+          <div class="lobby-row">
+            <input id="name" maxlength="30" autocomplete="off" placeholder="Mayor of somewhere">
+            <button id="create">Create game</button>
+          </div>
+        </div>
+        <div class="lobby-games">
+          <h2>Open games <button id="refresh" class="small">Refresh</button></h2>
+          <ul id="games"></ul>
+        </div>
+      </div>
+      <img class="lobby-city" src="/landing/city_overview.webp" width="1600" height="1067"
+        alt="A small toy city: villas and row houses, shops, a hospital, a fire station and a run-down block.">
+    </div>
+    <h2 class="lobby-lots-title">What you can build</h2>
+    <ul class="lobby-lots">
+      <li><img src="/landing/house_1_villa.webp" alt="" width="420" height="420" loading="lazy"><span>Villa</span></li>
+      <li><img src="/landing/house_4_row.webp" alt="" width="420" height="420" loading="lazy"><span>Row houses</span></li>
+      <li><img src="/landing/house_8_large_tower.webp" alt="" width="420" height="420" loading="lazy"><span>Apartment tower</span></li>
+      <li><img src="/landing/shop_food.webp" alt="" width="420" height="420" loading="lazy"><span>Restaurant</span></li>
+      <li><img src="/landing/shop_jewelry.webp" alt="" width="420" height="420" loading="lazy"><span>Jeweler</span></li>
+      <li><img src="/landing/public_hospital.webp" alt="" width="420" height="420" loading="lazy"><span>Hospital</span></li>
+      <li><img src="/landing/public_fire.webp" alt="" width="420" height="420" loading="lazy"><span>Fire station</span></li>
+      <li><img src="/landing/shop_criminal.webp" alt="" width="420" height="420" loading="lazy"><span>Criminal hideout</span></li>
+    </ul>
   </section>
 
-  <section id="waiting" class="screen" hidden>
-    <h1>Waiting for players</h1>
-    <ul id="waitPlayers"></ul>
-    <div id="hostControls">
-      <label>Turns <input id="turns" type="number" min="1" max="120" value="12"></label>
-      <button id="start">Start now</button>
+  <section id="waiting" class="landing" hidden>
+    <div class="lobby-hero">
+      <div class="lobby-copy">
+        <h1>Waiting for players</h1>
+        <p class="lede">Other players find this game under Open games on the start page. Up to 8 can join.</p>
+        <ul id="waitPlayers"></ul>
+        <div id="hostControls" class="lobby-form">
+          <label for="turns">Number of turns</label>
+          <div class="lobby-row">
+            <input id="turns" type="number" min="1" max="120" value="12">
+            <button id="start">Start game</button>
+          </div>
+        </div>
+        <p id="waitHint" class="lede">The host starts the game when everyone is in.</p>
+      </div>
+      <img class="lobby-city" src="/landing/construction.webp" width="900" height="900" alt="A building site with a crane, a half-built house and a cement truck.">
     </div>
-    <p id="waitHint">The host starts the game.</p>
   </section>
 
   <section id="hud" hidden>

@@ -1,8 +1,10 @@
+import '@fontsource-variable/fredoka';
 import './style.css';
 import { createScene, PLAYER_COLOR, MODES } from './scene.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const colorOf = p => '#' + PLAYER_COLOR[p.no % PLAYER_COLOR.length].toString(16).padStart(6, '0');
 const money = n => `$${Math.round(n).toLocaleString()}`;
 const HOUSE = ['', 'Villa', 'Large house', 'Two-family house', 'Row house', 'Apartment building', 'Bungalow',
   'Small apartment tower', 'Large apartment tower', 'Charity building', 'Ghetto tower'];
@@ -93,7 +95,8 @@ function render() {
   if (!view) { show('lobby'); scene.setFields([]); scene.setTargets([]); return; }
   if (view.state === 'waiting') {
     show('waiting');
-    $('waitPlayers').innerHTML = view.players.map(p => `<li>${esc(p.name)}${p.online ? '' : ' (offline)'}</li>`).join('');
+    $('waitPlayers').innerHTML = view.players.map((p, i) => `<li><i style="background:${colorOf(p)}"></i>${esc(p.name)}
+      <small>${[i === view.you && 'you', p.no === 0 && 'host', !p.online && 'offline'].filter(Boolean).join(', ')}</small></li>`).join('');
     $('hostControls').hidden = view.you !== 0;
     $('waitHint').hidden = view.you === 0;
     return;
@@ -123,8 +126,7 @@ function renderTop() {
 
 function renderPlayers() {
   $('players').innerHTML = '<h3>Players</h3>' + view.players.map(p => {
-    const c = '#' + PLAYER_COLOR[p.no % PLAYER_COLOR.length].toString(16).padStart(6, '0');
-    return `<div class="${p.online ? '' : 'muted'}"><i style="background:${c}"></i>${esc(p.name)}
+    return `<div class="${p.online ? '' : 'muted'}"><i style="background:${colorOf(p)}"></i>${esc(p.name)}
       <span>${money(p.money)}</span>${p.waiting && p.online ? ' ⏳' : ''}</div>`;
   }).join('');
 }
