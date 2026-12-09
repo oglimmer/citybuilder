@@ -1,0 +1,11 @@
+{
+  "id": "car_3",
+  "prompt": "Generate one square 1:1 image. Stylized toy-like 3D render of a cute light blue delivery van, same toy-like style as the reference image. The car alone, no ground plate, no road, isolated on a neutral light grey background, 3/4 view from the front left, full object in frame. Soft rounded low-poly shapes, clean PBR materials, pastel and warm colors, soft studio light, no shadows, no people, no text, no logos.",
+  "refs": [
+    "assets/concept/style/city_overview.png"
+  ],
+  "model": "dola-seedream-5-5-261028",
+  "seed": null,
+  "size": "2048x2048",
+  "createdAt": "2026-12-09T22:22:06.596Z"
+}

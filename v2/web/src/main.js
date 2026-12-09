@@ -134,9 +134,10 @@ function renderLog() {
   if (view.lastBids?.length) {
     h += '<h3>Last auction</h3>' + view.lastBids.map(b => `<div>${esc(b.name)}: bid ${money(b.bid)}, paid ${money(b.cost)}</div>`).join('');
   }
-  const mine = (view.income || []).filter(i => i.name === me().name);
-  if (mine.length) {
-    h += '<h3>Your income</h3>' + mine.map(i => `<div>${esc(i.title)} (${i.x},${i.y}): ${money(i.amount)}</div>`).join('');
+  const income = [...(view.income || [])].sort((a, b) => b.amount - a.amount);
+  if (income.length) {
+    h += '<h3>Income last round</h3>' + income.map(i =>
+      `<div>${esc(i.name)}: ${money(i.amount)} from ${esc(i.title)} (${i.x},${i.y})</div>`).join('');
   }
   $('log').innerHTML = h;
   $('log').hidden = !h;

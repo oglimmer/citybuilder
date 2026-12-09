@@ -1,4 +1,16 @@
 {
+  "car_1": {
+    "file": "models/car_1.glb",
+    "tris": 1500
+  },
+  "car_2": {
+    "file": "models/car_2.glb",
+    "tris": 1500
+  },
+  "car_3": {
+    "file": "models/car_3.glb",
+    "tris": 1500
+  },
   "construction": {
     "file": "models/construction.glb",
     "tris": 4720
