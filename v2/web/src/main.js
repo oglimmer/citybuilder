@@ -326,7 +326,7 @@ document.addEventListener('keydown', e => {
     } else if (view.hand[i]) toggleCard(view.hand[i].id);
   } else if (k === 'enter' || k === 'e') confirmStep();
   else if (k === 'p') playSelected();
-  else if (k === 'd') discardSelected();
+  else if (k === 'x') discardSelected();
   else if (k === 'f') placeFirst();
   else if (k === 'c' || k === 'escape') cancel();
   else if (k === 'm') setMode((mode + 1) % MODES.length);

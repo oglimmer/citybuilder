@@ -270,12 +270,23 @@ function houseColor(f, mode) {
   return HOUSE_COLOR[f.houseType];
 }
 
+// Turn a lot's front to its street. Models face +Z. Corner lots touch two streets: a stable coin flip picks one.
+function facing(x, y) {
+  const lx = ((x % 3) + 3) % 3, lz = ((y % 3) + 3) % 3;
+  const toX = lx === 1 ? null : lx === 2 ? Math.PI / 2 : -Math.PI / 2;
+  const toZ = lz === 1 ? null : lz === 2 ? 0 : Math.PI;
+  if (toX === null) return toZ ?? 0;
+  if (toZ === null) return toX;
+  return rnd(x, y) < 0.5 ? toX : toZ;
+}
+
 function makeMesh(f, mode, models) {
   const g = new THREE.Group();
   // The data views color houses, so they stay boxes there.
   const model = !(mode && f.type === 0) && models.get(modelId(f));
   if (model) {
     const m = model.clone();
+    m.rotation.y = facing(f.x, f.y);
     if (f.owner >= 0) { // owner color shows as a rim around the model's lot
       const rim = new THREE.Mesh(plate, mat(PLAYER_COLOR[f.owner % PLAYER_COLOR.length]));
       rim.position.y = 0.03;
@@ -447,9 +458,29 @@ export function createScene(canvas, { onClick, onHover }) {
     down = null;
   });
 
+  // WASD pans the map along the ground, in the direction the camera looks.
+  const held = new Set();
+  addEventListener('keydown', e => {
+    if (e.target.tagName !== 'INPUT' && !e.metaKey && !e.ctrlKey && !e.altKey) held.add(e.key.toLowerCase());
+  });
+  addEventListener('keyup', e => held.delete(e.key.toLowerCase()));
+  addEventListener('blur', () => held.clear()); // a key let go in another window never sends keyup here
+  const fwd = new THREE.Vector3(), right = new THREE.Vector3(), step = new THREE.Vector3();
+  const pan = dt => {
+    const f = held.has('w') - held.has('s'), r = held.has('d') - held.has('a');
+    if (!f && !r) return;
+    camera.getWorldDirection(fwd).setY(0).normalize();
+    right.crossVectors(fwd, camera.up);
+    step.copy(fwd).multiplyScalar(f).addScaledVector(right, r).normalize()
+      .multiplyScalar(dt * 0.8 * camera.position.distanceTo(controls.target)); // same screen speed at any zoom
+    camera.position.add(step);
+    controls.target.add(step);
+  };
+
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.1); // a hidden tab must not make cars jump
+    pan(dt);
     for (const c of cars) drive(c, roads, dt);
     if (!calm.matches) for (const c of clouds) { c.position.x += dt * 0.25; if (c.position.x > 60) c.position.x -= 112; }
     controls.update();
