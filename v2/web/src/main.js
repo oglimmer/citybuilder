@@ -226,13 +226,22 @@ function toggleMusic() {
 }
 
 let modesOpen = false; // phone: the view buttons fold into one menu button
+let bare = false; // all HUD hidden except the button that brings it back
+
+function toggleBare() {
+  bare = !bare;
+  $('hud').classList.toggle('bare', bare);
+  renderModes();
+}
 
 function renderModes() {
   const el = $('modes');
   el.classList.toggle('open', modesOpen);
   el.innerHTML = `<button class="small music" aria-pressed="${!musicOn}" aria-label="Mute music">${musicOn ? '♪' : '♪ off'}</button>` +
     `<button class="small menu" aria-expanded="${modesOpen}">☰ ${MODES[mode]}</button>` +
-    MODES.map((m, i) => `<button class="small${i === mode ? ' on' : ''}" data-m="${i}">${m}</button>`).join('');
+    MODES.map((m, i) => `<button class="small${i === mode ? ' on' : ''}" data-m="${i}">${m}</button>`).join('') +
+    `<button class="small hide" aria-pressed="${bare}">${bare ? 'Show UI' : 'Hide UI'}</button>`;
+  el.querySelector('.hide').onclick = toggleBare;
   el.querySelector('.menu').onclick = () => { modesOpen = !modesOpen; renderModes(); };
   el.querySelector('.music').onclick = toggleMusic;
   el.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => setMode(+b.dataset.m); });
@@ -330,6 +339,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'f') placeFirst();
   else if (k === 'c' || k === 'escape') cancel();
   else if (k === 'm') setMode((mode + 1) % MODES.length);
+  else if (k === 'h') toggleBare();
   else return;
   e.preventDefault();
 });

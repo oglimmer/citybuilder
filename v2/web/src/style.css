@@ -62,6 +62,7 @@ button:focus-visible, input:focus-visible, .card:focus-visible { outline: 3px so
 #modes button:hover { background: var(--studio); }
 #modes button.on { background: var(--lawn); color: #fff; box-shadow: 0 3px 0 var(--lawn-dark); }
 #modes .menu { display: none; }
+#hud.bare > :not(#modes), #hud.bare #modes > :not(.hide) { display: none !important; }
 #keys { position: fixed; bottom: 14px; left: 12px; font-size: .875rem; background: rgba(255,255,255,.85); padding: 4px 10px; border-radius: 10px; }
 
 @media (prefers-reduced-motion: reduce) { button, .card { transition: none; } }
