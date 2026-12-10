@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>CityBuilder compare</title>
+<style>
+body{margin:0;font:14px system-ui;background:#ddd;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;align-content:start}
+figure{margin:0;position:relative;background:#d9d9d9;aspect-ratio:1}
+figure img,figure canvas{width:100%;height:100%;object-fit:contain;display:block}
+figcaption{position:absolute;top:6px;left:8px;background:#fffc;padding:2px 6px;border-radius:4px}
+</style></head>
+<body>
+<!-- Dev only (npm run dev, then /compare.html?id=house_1_villa): concept art | raw Tripo model | game model.
+     Same light as src/scene.js; drag any view, all three cameras follow. -->
+<figure><img id="concept"><figcaption>concept</figcaption></figure>
+<figure id="raw"><figcaption>raw Tripo</figcaption></figure>
+<figure id="game"><figcaption>game (optimized)</figcaption></figure>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const id = q.get('id') ?? 'house_1_villa';
+const look = q.get('look') ?? 'game'; // game = light of src/scene.js today; new = test light
+document.getElementById('concept').src = `/assets/concept/${id}.png`;
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+// Same fit as src/models.js: front to +Z, 1 unit wide, on y = 0.
+function fit(root) {
+  root.rotation.y = -Math.PI / 2;
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  root.position.set(-c.x, -box.min.y, -c.z);
+  const wrap = new THREE.Group().add(root);
+  wrap.scale.setScalar(1 / Math.max(size.x, size.z));
+  wrap.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return wrap;
+}
+
+const views = [];
+async function view(el, url) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(devicePixelRatio);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  el.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xd9d9d9);
+  if (look === 'new') {
+    // Soft studio light like the concept render: reflection map + filmic color curve.
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = +(q.get('exp') ?? 1);
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = +(q.get('env') ?? 0.8);
+  }
+  scene.add(new THREE.HemisphereLight(0xdcefff, 0xc9a27a, look === 'new' ? +(q.get('hemi') ?? 0.8) : 1.5));
+  const sun = new THREE.DirectionalLight(0xfff0d8, look === 'new' ? +(q.get('sun') ?? 1.8) : 2.2);
+  sun.position.set(6, 10, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  scene.add(sun);
+  // 3/4 view from the front left, like the concept prompt.
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
+  camera.position.set(-1.6, 1.55, 2.2).multiplyScalar(+(q.get('zoom') ?? 1)); // zoom < 1 = closer
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0.12, 0);
+  const v = { el, renderer, scene, camera, controls };
+  views.push(v);
+  const gltf = await loader.loadAsync(url);
+  scene.add(fit(gltf.scene));
+  let tris = 0;
+  gltf.scene.traverse(o => { if (o.isMesh) tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; });
+  el.querySelector('figcaption').textContent += ` · ${Math.round(tris)} tris`;
+  return v;
+}
+
+function resize() {
+  for (const v of views) {
+    const { clientWidth: w, clientHeight: h } = v.el;
+    v.renderer.setSize(w, h, false);
+    v.camera.aspect = w / h;
+    v.camera.updateProjectionMatrix();
+  }
+}
+// ?mid=raw/variants/x&right=... swap in other models (path under assets/, no .glb).
+const mid = q.get('mid') ?? `raw/${id}`, right = q.get('right') ?? `models/${id}`;
+if (q.has('mid')) document.querySelector('#raw figcaption').textContent = mid.split('/').pop();
+if (q.has('right')) document.querySelector('#game figcaption').textContent = right.split('/').pop();
+await Promise.all([view(document.getElementById('raw'), `/assets/${mid}.glb`), view(document.getElementById('game'), `/assets/${right}.glb`)]);
+// Keep all cameras in step with the one being dragged.
+for (const v of views) v.controls.addEventListener('change', () => {
+  for (const o of views) if (o !== v) { o.camera.position.copy(v.camera.position); o.controls.target.copy(v.controls.target); o.controls.update(); }
+});
+addEventListener('resize', resize);
+resize();
+for (const v of views) v.renderer.setAnimationLoop(() => v.renderer.render(v.scene, v.camera));
+
+// window.shot('name'): concept | raw | game at 768px each, one PNG, sent to the local receiver on :5191.
+window.shot = async (name = id) => {
+  const S = 768, out = document.createElement('canvas');
+  out.width = S * 3; out.height = S;
+  const g = out.getContext('2d');
+  g.fillStyle = '#d9d9d9'; g.fillRect(0, 0, S * 3, S);
+  const img = document.getElementById('concept');
+  g.drawImage(img, 0, 0, S, S);
+  views.forEach((v, i) => {
+    v.renderer.setPixelRatio(1); v.renderer.setSize(S, S, false);
+    v.camera.aspect = 1; v.camera.updateProjectionMatrix();
+    v.renderer.render(v.scene, v.camera);
+    g.drawImage(v.renderer.domElement, S * (i + 1), 0);
+  });
+  g.font = '24px system-ui'; g.fillStyle = '#000';
+  ['concept', ...views.map(v => v.el.querySelector('figcaption').textContent)].forEach((t, i) => g.fillText(t, S * i + 12, 32));
+  resize();
+  const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+  return (await fetch(`http://localhost:5191/${name}.png`, { method: 'POST', body: new Blob([blob], { type: 'text/plain' }) })).text();
+};
+</script>
+</body>
+</html>

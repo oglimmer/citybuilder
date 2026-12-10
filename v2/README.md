@@ -36,5 +36,6 @@ npm run concept -- <id>    # picture from pipeline/prompts/<id>.yaml (Seedream, 
 npm run tripo -- <id>      # 3D model from the picture (Tripo, ~30 credits, max 10 per run)
 npm run optimize -- <id>   # cut to ~3000 tris, 512px textures, add to manifest
 npm run dev                # then open /preview.html to see all models
+                           # or /compare.html?id=<id>: concept art next to the raw and game model
 ```
 Every paid call is logged in `web/pipeline/costs.csv`.

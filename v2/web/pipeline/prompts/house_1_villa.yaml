@@ -1,8 +1,13 @@
 id: house_1_villa
 refs: [assets/concept/style/city_overview.png]
 size: 2048x2048
+budget_tris: 10000
+texture_size: 1024
 prompt: >-
   Generate one square 1:1 image. Stylized toy-like 3D render of a luxurious villa with a big garden, a small pool and hedges, standing on its own small square lot plate
   (with grass and paths) that the building fills, same toy-like style as the reference image. One lot only,
   isolated on a neutral light grey background, 3/4 view from the front left, full object in frame.
   Soft rounded low-poly shapes, clean PBR materials, soft studio light, no shadows, no text, no logos.
+tripo:
+  texture_quality: detailed
+  geometry_quality: detailed

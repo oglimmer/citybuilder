@@ -1,6 +1,7 @@
 // 3D board: building models from assets/manifest.json, boxes where a model is missing.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { loadModels, modelId, FOOTPRINT } from './models.js';
 
 // house type 1 (villa) .. 10 (ghetto tower)
@@ -318,8 +319,14 @@ export function createScene(canvas, { onClick, onHover }) {
   controls.enableDamping = true;
   controls.maxDistance = 70; // further out, the fog eats the board
 
-  scene.add(new THREE.HemisphereLight(0xdcefff, 0xc9a27a, 1.5));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 2.2);
+  // Soft studio light like the concept art: a reflection map for the PBR models and a filmic color curve.
+  // Tuned side by side with the concept in compare.html.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.85;
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.5;
+  scene.add(new THREE.HemisphereLight(0xdcefff, 0xc9a27a, 0.4));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
   sun.position.set(20, 30, 10);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
