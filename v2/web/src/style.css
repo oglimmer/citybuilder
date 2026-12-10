@@ -91,6 +91,7 @@ body { touch-action: manipulation; }
   .fullhand #modes { position: static; margin-top: auto; }
   .fullhand #hand { margin-top: 0; }
   #modes .menu { display: block; }
+  #modes .music { order: 1; } /* column-reverse: the smaller music button sits on top of the menu button */
   #modes:not(.open) [data-m] { display: none; }
   #hand { padding: 10px 0 6px; gap: 8px; }
   .card { flex: none; width: 160px; padding: 10px; }
