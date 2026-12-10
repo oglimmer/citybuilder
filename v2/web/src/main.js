@@ -210,14 +210,31 @@ function renderHand() {
   $('hud').classList.toggle('fullhand', !!last && last.right > $('modes').getBoundingClientRect().left - 8);
 }
 
+// ---- background music: starts on the first tap or key (browsers block sound before that), mute is remembered ----
+
+const music = Object.assign(new Audio('/music.m4a'), { loop: true, volume: 0.4 });
+let musicOn = localStorage.getItem('cbMusic') !== 'off';
+const playMusic = () => { if (musicOn) music.play().catch(() => {}); };
+addEventListener('pointerdown', playMusic, { once: true });
+addEventListener('keydown', playMusic, { once: true });
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  localStorage.setItem('cbMusic', musicOn ? 'on' : 'off');
+  if (musicOn) playMusic(); else music.pause();
+  renderModes();
+}
+
 let modesOpen = false; // phone: the view buttons fold into one menu button
 
 function renderModes() {
   const el = $('modes');
   el.classList.toggle('open', modesOpen);
-  el.innerHTML = `<button class="small menu" aria-expanded="${modesOpen}">☰ ${MODES[mode]}</button>` +
+  el.innerHTML = `<button class="small music" aria-pressed="${!musicOn}" aria-label="Mute music">${musicOn ? '♪' : '♪ off'}</button>` +
+    `<button class="small menu" aria-expanded="${modesOpen}">☰ ${MODES[mode]}</button>` +
     MODES.map((m, i) => `<button class="small${i === mode ? ' on' : ''}" data-m="${i}">${m}</button>`).join('');
   el.querySelector('.menu').onclick = () => { modesOpen = !modesOpen; renderModes(); };
+  el.querySelector('.music').onclick = toggleMusic;
   el.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => setMode(+b.dataset.m); });
 }
 
