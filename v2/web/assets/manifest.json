@@ -1,19 +1,19 @@
 {
   "car_1": {
     "file": "models/car_1.glb",
-    "tris": 1500
+    "tris": 3000
   },
   "car_2": {
     "file": "models/car_2.glb",
-    "tris": 1500
+    "tris": 3000
   },
   "car_3": {
     "file": "models/car_3.glb",
-    "tris": 1500
+    "tris": 3000
   },
   "construction": {
     "file": "models/construction.glb",
-    "tris": 4720
+    "tris": 9999
   },
   "house_1_villa": {
     "file": "models/house_1_villa.glb",
@@ -21,74 +21,74 @@
   },
   "house_10_ghetto": {
     "file": "models/house_10_ghetto.glb",
-    "tris": 6334
+    "tris": 9995
   },
   "house_2_large": {
     "file": "models/house_2_large.glb",
-    "tris": 3000
+    "tris": 9995
   },
   "house_3_two_family": {
     "file": "models/house_3_two_family.glb",
-    "tris": 3000
+    "tris": 9996
   },
   "house_4_row": {
     "file": "models/house_4_row.glb",
-    "tris": 3000
+    "tris": 9980
   },
   "house_5_apartment": {
     "file": "models/house_5_apartment.glb",
-    "tris": 3000
+    "tris": 9997
   },
   "house_6_bungalow": {
     "file": "models/house_6_bungalow.glb",
-    "tris": 3000
+    "tris": 9990
   },
   "house_7_small_tower": {
     "file": "models/house_7_small_tower.glb",
-    "tris": 3578
+    "tris": 9964
   },
   "house_8_large_tower": {
     "file": "models/house_8_large_tower.glb",
-    "tris": 3000
+    "tris": 9998
   },
   "house_9_charity": {
     "file": "models/house_9_charity.glb",
-    "tris": 2996
+    "tris": 9996
   },
   "public_fire": {
     "file": "models/public_fire.glb",
-    "tris": 2998
+    "tris": 9980
   },
   "public_hospital": {
     "file": "models/public_hospital.glb",
-    "tris": 2998
+    "tris": 9999
   },
   "public_police": {
     "file": "models/public_police.glb",
-    "tris": 3000
+    "tris": 9993
   },
   "shop_clothing": {
     "file": "models/shop_clothing.glb",
-    "tris": 2996
+    "tris": 9984
   },
   "shop_criminal": {
     "file": "models/shop_criminal.glb",
-    "tris": 4620
+    "tris": 9998
   },
   "shop_electronics": {
     "file": "models/shop_electronics.glb",
-    "tris": 2998
+    "tris": 10000
   },
   "shop_food": {
     "file": "models/shop_food.glb",
-    "tris": 3000
+    "tris": 10000
   },
   "shop_groceries": {
     "file": "models/shop_groceries.glb",
-    "tris": 2998
+    "tris": 9996
   },
   "shop_jewelry": {
     "file": "models/shop_jewelry.glb",
-    "tris": 2994
+    "tris": 9988
   }
 }

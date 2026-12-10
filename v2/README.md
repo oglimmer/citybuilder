@@ -33,8 +33,8 @@ Pipeline in `web/pipeline/` (copied from game-kitchen), keys in `web/.env`:
 ```bash
 cd web
 npm run concept -- <id>    # picture from pipeline/prompts/<id>.yaml (Seedream, costs money)
-npm run tripo -- <id>      # 3D model from the picture (Tripo, ~30 credits, max 10 per run)
-npm run optimize -- <id>   # cut to ~3000 tris, 512px textures, add to manifest
+npm run tripo -- <id>      # 3D model from the picture (Tripo, ~60 credits, max 10 per run)
+npm run optimize -- <id>   # cut to ~10000 tris, 1024px textures, add to manifest
 npm run dev                # then open /preview.html to see all models
                            # or /compare.html?id=<id>: concept art next to the raw and game model
 ```

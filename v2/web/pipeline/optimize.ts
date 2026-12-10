@@ -1,6 +1,6 @@
 // npm run optimize -- <id>   assets/raw/<id>.glb → assets/models/<id>.glb  (copied from game-kitchen)
-// Cuts the mesh to `budget_tris` (prompt file, default 3000: a city shows hundreds of buildings) and the
-// textures to `texture_size` (default 512), then meshopt-compresses the result.
+// Cuts the mesh to `budget_tris` (prompt file, default 10000: tested on an iPhone with 116 villas) and the
+// textures to `texture_size` (default 1024), then meshopt-compresses the result.
 // No Blender step: the game scales each model to its lot when it loads it (src/models.js).
 import { NodeIO, type Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
@@ -56,7 +56,7 @@ async function main() {
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
   const doc = await io.read(src);
-  const r = await optimize(doc, p.budget_tris ?? 3000, p.texture_size ?? 512);
+  const r = await optimize(doc, p.budget_tris ?? 10000, p.texture_size ?? 1024);
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
     method: EXTMeshoptCompression.EncoderMethod.QUANTIZE,
   });

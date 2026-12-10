@@ -15,7 +15,8 @@ const DEFAULT_TASK = {
   model: 'v3.1-20260211',
   texture: true,
   pbr: true,
-  texture_quality: 'standard',
+  texture_quality: 'detailed', // sharper windows and edges; ~60 credits instead of ~30 (tested on house_1_villa)
+  geometry_quality: 'detailed',
   // Without it Tripo returns ~1.4M tris; the docs advise not going below 20k. optimize.ts cuts further.
   face_limit: 20000,
 };
@@ -104,7 +105,7 @@ async function main() {
   if (args.length > MAX_TASKS) throw new Error(`${args.length} assets: the cap is ${MAX_TASKS} per run`);
   const bal = await api<{ balance: number }>('/account/balance');
   console.log(`balance: ${bal.balance} credits`);
-  const need = args.length * 40; // about 30-40 credits per textured task
+  const need = args.length * 60; // about 60 credits per detailed textured task
   if (bal.balance < need) throw new Error(`not enough credits: ${need} needed`);
   let failed = 0;
   // One at a time: a failure stops nothing else, and nothing is retried.

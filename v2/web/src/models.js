@@ -48,13 +48,10 @@ const HOUSE = [null, 'house_1_villa', 'house_2_large', 'house_3_two_family', 'ho
 const SHOP = { 1: 'shop_food', 2: 'shop_groceries', 3: 'shop_clothing', 4: 'shop_jewelry', 5: 'shop_electronics', 7: 'shop_criminal' };
 const PUBLIC = { 600: 'public_police', 601: 'public_hospital', 602: 'public_fire' };
 
-// Test switch: ?villa in the URL draws every house as the villa (to see the 10k-tris model en masse).
-const ALL_VILLA = new URLSearchParams(location.search).has('villa');
-
 /** The model id for a board field. */
 export function modelId(f) {
   if (f.type === -1) return 'construction';
-  if (f.type === 0) return ALL_VILLA ? 'house_1_villa' : HOUSE[f.houseType];
+  if (f.type === 0) return HOUSE[f.houseType];
   if (f.type === 6) return PUBLIC[f.card?.no];
   return SHOP[f.type];
 }
